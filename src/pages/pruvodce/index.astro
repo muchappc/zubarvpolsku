@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('pruvodce')).sort((a, b) => a.data.order - b.data.order);
+---
+<Layout title="Průvodce: zubař v Polsku a proplacení pojišťovnou" description="Jak si nechat proplatit zubaře v Polsku, kolik vrátí pojišťovna, smluvní ordinace pro české pojištěnce a na co si dát pozor.">
+  <Breadcrumbs items={[{ name: 'Průvodce' }]} />
+  <section class="section">
+    <div class="wrap">
+      <h1>Průvodce: zubař v Polsku</h1>
+      <p class="lead">Všechno, co potřebujete vědět, než vyrazíte k zubaři za hranici – hlavně jak si nechat ošetření proplatit českou pojišťovnou.</p>
+      <div class="cards">
+        {posts.map((p) => <a class="card" href={`/pruvodce/${p.id}`}><h3>{p.data.h1}</h3><p class="small muted" style="margin:0">{p.data.description}</p></a>)}
+      </div>
+    </div>
+  </section>
+</Layout>

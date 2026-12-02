@@ -1,0 +1,24 @@
+---
+import type { Clinic } from '../lib/data';
+interface Props { c: Clinic }
+const { c } = Astro.props;
+---
+<li class="row">
+  <a href={`/klinika/${c.slug}`}>
+    <div>
+      <div class="row-name">{c.display_name}</div>
+      <div class="row-meta"><span>{c.city}{c.address ? `, ${c.address}` : ''}</span>{c.phone && <span>{c.phone}</span>}</div>
+      <div class="row-tags">
+        {c.cz_contract && <span class="tag tag-contract">Smlouva s českou pojišťovnou: {c.cz_contract}</span>}
+        {c.czech_signal === 'silny' && !c.cz_contract && <span class="tag tag-cz">Jezdí sem čeští pacienti</span>}
+        {c.czech_signal === 'stredni' && <span class="tag tag-mid">Zmínky o českých pacientech</span>}
+        {c.nfz_contract && <span class="tag">Smlouva s polskou NFZ</span>}
+        {c.source === 'private' && !c.cz_contract && <span class="tag">Soukromá klinika</span>}
+      </div>
+    </div>
+    <div class="row-side">
+      <span class="drive">cca {c.drive_min} min z {c.nearest_cz === c.big_cz ? c.nearest_cz : `${c.nearest_cz}`}</span>
+      {c.nearest_cz !== c.big_cz && <span>{c.drive_min_big} min z {c.big_cz}</span>}
+    </div>
+  </a>
+</li>

@@ -1,0 +1,54 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ClinicRow from '../../components/ClinicRow.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import Faq from '../../components/Faq.astro';
+import { REGIONS } from '../../lib/regions';
+import { byRegion } from '../../lib/data';
+export function getStaticPaths() { return REGIONS.map((r) => ({ params: { region: r.slug }, props: { r } })); }
+const { r } = Astro.props;
+const list = byRegion(r.slug);
+const quick = list.filter((c) => c.drive_min <= 30);
+const later = list.filter((c) => c.drive_min > 30);
+const towns = [...new Set(list.map((c) => c.city))];
+const contract = list.find((c) => c.cz_contract);
+const faq = [
+  { q: `Kolik polských zubařů je ${r.loc}?`, a: `V přehledu je ${list.length} zubních klinik a ordinací, z toho ${quick.length} do zhruba půl hodiny jízdy od nejbližšího českého města. Najdete je v místech ${towns.slice(0, 8).join(', ')}${towns.length > 8 ? ' a dalších' : ''}.` },
+  { q: 'Proplatí mi to pojišťovna?', a: contract ? `Ordinace ${contract.display_name} v ${contract.city} má smlouvu s pojišťovnou ${contract.cz_contract} – pojištěnci těchto pojišťoven se tam ošetří jako u českého smluvního zubaře. U ostatních klinik zaplatíte na místě a o proplacení požádáte svou pojišťovnu. <a href="/pruvodce/jak-si-nechat-proplatit-zubare-v-polsku">Postup</a>` : 'Polské kliniky v této oblasti nemají smlouvu s českou pojišťovnou. Ošetření zaplatíte na místě a pak požádáte svou pojišťovnu o proplacení do výše české úhrady. <a href="/pruvodce/jak-si-nechat-proplatit-zubare-v-polsku">Postup krok za krokem</a>' },
+  { q: 'Jak dlouho se čeká na termín?', a: 'Soukromé polské kliniky podle zkušeností pacientů objednávají obvykle do měsíce. U ordinací se smlouvou s polskou NFZ je čekání na hrazenou péči pro polské pacienty delší, samoplátce ale často vezmou dřív. Nejjistější je zeptat se přímo – nebo mi pošlete poptávku a termín ověřím.' },
+];
+---
+<Layout title={`Zubař v Polsku ${r.loc} – ${list.length} klinik do půl hodiny`} description={`Polské zubní kliniky ${r.loc}: ${towns.slice(0, 5).join(', ')}. Dojezd z ${r.czTowns.slice(0, 3).join(', ')}, kontakty a jak si ošetření nechat proplatit.`}>
+  <Breadcrumbs items={[{ name: 'Oblasti', href: '/oblasti' }, { name: r.name }]} />
+  <section class="section">
+    <div class="wrap">
+      <p class="kicker">{r.short}</p>
+      <h1>Zubař v Polsku {r.loc}</h1>
+      <p class="lead">{r.intro}</p>
+      <h2 style="margin-top:32px">Do zhruba 30 minut ({quick.length})</h2>
+      <ul class="list">{quick.map((c) => <ClinicRow c={c} />)}</ul>
+      {later.length > 0 && <>
+        <h2 style="margin-top:40px">Do 40 minut ({later.length})</h2>
+        <ul class="list">{later.map((c) => <ClinicRow c={c} />)}</ul>
+      </>}
+      <p class="small muted" style="margin-top:14px">Dojezd je orientační odhad podle vzdálenosti. Přesnou trasu ukáže mapa v profilu každé kliniky.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <h2>Než vyrazíte</h2>
+        <ul>
+          <li>Zavolejte nebo napište předem, polské kliniky většinou nepřijímají bez objednání.</li>
+          <li>Nechte si poslat cenu – u větších zákroků písemný plán ošetření.</li>
+          <li>Chtějte rozepsanou fakturu a zprávu o ošetření. Bez nich vám pojišťovna nic neproplatí.</li>
+          <li>Platí se v zlotých, často jde zaplatit kartou.</li>
+        </ul>
+        <p><a href="/pruvodce/na-co-si-dat-pozor">Na co si dát u zubaře v Polsku pozor</a></p>
+      </div>
+      <LeadForm region={r.slug} />
+    </div>
+  </section>
+  <Faq title={`Časté otázky – zubař v Polsku ${r.loc}`} items={faq} />
+</Layout>

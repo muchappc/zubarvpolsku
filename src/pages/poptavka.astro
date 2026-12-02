@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import LeadForm from '../components/LeadForm.astro';
+---
+<Layout title="Nezávazná poptávka – zubař v Polsku" description="Napište, co potřebujete a odkud pojedete. Doporučím polskou kliniku, ověřím termín a orientační cenu. Zdarma a nezávazně.">
+  <Breadcrumbs items={[{ name: 'Poptávka' }]} />
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <h1>Najdu vám zubaře za hranicí</h1>
+        <p class="lead">Napište, co potřebujete a odkud pojedete. Vyberu kliniku, která vám bude nejlépe vyhovovat, ověřím volný termín a orientační cenu a ozvu se vám.</p>
+        <ul>
+          <li>Zdarma a nezávazně – platíte až klinice za ošetření.</li>
+          <li>Ozvu se obvykle do dvou pracovních dnů.</li>
+          <li>O přijetí vždy rozhoduje klinika.</li>
+        </ul>
+        <p class="small muted">Spěcháte s bolestí? Zavolejte rovnou klinice z <a href="/oblasti">přehledu podle oblasti</a>, nebo vyhledejte zubní pohotovost v Česku.</p>
+      </div>
+      <LeadForm title="Poptávka" />
+    </div>
+  </section>
+</Layout>

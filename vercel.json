@@ -1,0 +1,8 @@
+{
+  "crons": [{ "path": "/api/cron/ping", "schedule": "17 6 * * 1" }],
+  "redirects": [
+    { "source": "/ochrana-udaju.html", "destination": "/art-dent/ochrana-udaju.html", "permanent": true },
+    { "source": "/art-dent/", "destination": "/art-dent", "permanent": true }
+  ],
+  "rewrites": [{ "source": "/art-dent", "destination": "/art-dent/index.html" }]
+}

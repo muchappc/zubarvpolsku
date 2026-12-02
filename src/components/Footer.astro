@@ -1,0 +1,32 @@
+---
+import { regionStats } from '../lib/data';
+import { SITE } from '../lib/site';
+const { lang = 'cs' } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p style="color:#fff;font-weight:800;font-size:1.15rem;margin-bottom:8px">zubarvpolsku.cz</p>
+        <p class="small" style="color:#b9c6da">Polské zubní kliniky do půl hodiny od české hranice a návod, jak si ošetření nechat proplatit českou pojišťovnou. Provozuje stejný tým jako <a href={SITE.sister.url}>zubnikliniky.cz</a> a skupina {SITE.fbGroup}.</p>
+      </div>
+      <div>
+        <h3>Oblasti</h3>
+        <ul>{regionStats.map((r) => <li><a href={`/oblast/${r.slug}`}>Zubař v Polsku {r.loc}</a></li>)}</ul>
+      </div>
+      <div>
+        <h3>Informace</h3>
+        <ul>
+          <li><a href="/pruvodce">Průvodce proplácením</a></li>
+          <li><a href="/pruvodce/zubar-v-polsku-na-pojistovnu">Polský zubař na českou pojišťovnu</a></li>
+          <li><a href="/poptavka">Nezávazná poptávka</a></li>
+          <li><a href="/dla-gabinetow">Pro polské kliniky (Dla gabinetów)</a></li>
+          <li><a href="/ochrana-udaju">Ochrana osobních údajů</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-note">© {year} {SITE.name} · Provozovatel: {SITE.operatorDetails}. Kontakt: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+    Základní údaje o ordinacích se smlouvou s polskou pojišťovnou NFZ pocházejí z veřejného informátoru NFZ. Dojezdové časy jsou orientační. Web neposkytuje zdravotní ani právní poradenství; podmínky proplacení si vždy ověřte u své pojišťovny.</p>
+  </div>
+</footer>
