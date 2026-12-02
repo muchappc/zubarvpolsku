@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Honeypot from '../components/Honeypot.astro';
+import { clinics } from '../lib/data';
+---
+<Layout lang="pl" title="Dla gabinetów stomatologicznych – pacjenci z Czech" description="Pozyskaj pacjentów z Czech. Profil gabinetu na zubarivpolsku.cz, zapytania od czeskich pacjentów i reklama w największej czeskiej grupie o dentystach.">
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">Dla gabinetów · Pro kliniky</p>
+      <h1>Pacjenci z Czech szukają dentysty po polskiej stronie granicy</h1>
+      <p class="lead">W czeskim pasie przygranicznym brakuje dentystów, a pacjenci coraz częściej jeżdżą do Polski. Na zubarivpolsku.cz znajdą Państwa gabinet po czesku – z dojazdem z ich miasta i informacją, jak odzyskać część kosztów z czeskiej kasy chorych.</p>
+      <div class="hero-cta"><a class="btn" href="#zgloszenie">Zgłoś gabinet</a></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <h2>Co oferuję</h2>
+      <div class="cards">
+        <div class="card"><h3>Podstawowy wpis – bezpłatnie</h3><p class="small muted" style="margin:0">Gabinety w odległości do ok. 40 minut od czeskiej granicy są już w katalogu ({clinics.length} wpisów). Mogą Państwo bezpłatnie poprawić dane kontaktowe.</p></div>
+        <div class="card"><h3>Profil premium</h3><p class="small muted" style="margin:0">Wyróżnienie na górze listy w regionie, opis i zdjęcia po czesku, cennik, informacja „mówimy po czesku” i zapytania od pacjentów przesyłane bezpośrednio do gabinetu.</p></div>
+        <div class="card"><h3>Reklama w Czechach</h3><p class="small muted" style="margin:0">Post w grupie „Hledám zubaře Ostrava a okolí” (ponad 30 tys. członków) oraz kampanie Facebook i Google kierowane na czeskie miasta przygraniczne. Teksty po czesku przygotuję ja.</p></div>
+      </div>
+      <h2 style="margin-top:40px">Dlaczego czescy pacjenci</h2>
+      <ul>
+        <li>Wielu Czechów w regionach przygranicznych nie może znaleźć dentysty, który przyjmuje nowych pacjentów.</li>
+        <li>Płacą prywatnie, na miejscu. Część kosztów podstawowego leczenia zwraca im potem czeska kasa chorych.</li>
+        <li>Najczęściej szukają terminu na leczenie zachowawcze, protetykę, higienizację i implanty.</li>
+      </ul>
+      <p class="small muted">Nazywam się Martin Mucha, prowadzę agencję marketingową Art of Marketing w Ostrawie i największą czeską grupę na Facebooku o szukaniu dentysty. Współpracuję już z gabinetami po obu stronach granicy. Komunikuję się po czesku i po polsku.</p>
+    </div>
+  </section>
+  <section class="section" id="zgloszenie">
+    <div class="wrap two">
+      <div>
+        <h2>Zgłoszenie gabinetu</h2>
+        <p>Proszę wypełnić formularz – odezwę się w ciągu dwóch dni roboczych z ofertą dopasowaną do Państwa gabinetu. Zgłoszenie do niczego nie zobowiązuje.</p>
+        <p class="small muted" lang="cs">Česky: Jste klinika v Polsku? Vyplňte formulář, ozvu se do dvou pracovních dnů. Komunikuji česky i polsky.</p>
+      </div>
+      <form class="panel" data-api="/api/clinic">
+        <input type="hidden" name="lang" value="pl" />
+        <div class="field"><label for="c-clinic">Nazwa gabinetu</label><input id="c-clinic" name="clinic_name" required /></div>
+        <div class="field-row">
+          <div class="field"><label for="c-city">Miejscowość</label><input id="c-city" name="city" required /></div>
+          <div class="field"><label for="c-name">Imię i nazwisko</label><input id="c-name" name="name" required autocomplete="name" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="c-phone">Telefon</label><input id="c-phone" name="phone" type="tel" required autocomplete="tel" /></div>
+          <div class="field"><label for="c-mail">E-mail</label><input id="c-mail" name="email" type="email" required autocomplete="email" /></div>
+        </div>
+        <div class="field"><label for="c-msg">Wiadomość (opcjonalnie)</label><textarea id="c-msg" name="message" placeholder="Np. czy ktoś w gabinecie mówi po czesku, jakie zabiegi chcą Państwo promować."></textarea></div>
+        <Honeypot />
+        <label class="check"><input type="checkbox" name="consent" value="1" required /> <span>Wyrażam zgodę na przetwarzanie danych w celu przygotowania oferty. <a href="/ochrana-udaju">Polityka prywatności (CZ)</a></span></label>
+        <p style="margin:18px 0 0"><button class="btn" type="submit">Wyślij zgłoszenie</button></p>
+      </form>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,43 @@
+---
+import Honeypot from './Honeypot.astro';
+import { REGIONS } from '../lib/regions';
+import type { Clinic } from '../lib/data';
+interface Props { clinic?: Clinic; region?: string; title?: string }
+const { clinic, region, title = 'Nezávazná poptávka termínu' } = Astro.props;
+---
+<form class="panel" data-api="/api/lead" id="poptavka">
+  <h2 style="font-size:1.35rem">{title}</h2>
+  <p class="small muted">{clinic ? <>Ověřím u kliniky <strong>{clinic.display_name}</strong> volné termíny a orientační cenu a ozvu se vám. Je to zdarma a nezávazné.</> : <>Napište, co potřebujete a odkud jedete. Doporučím kliniku, ověřím termín a orientační cenu a ozvu se vám. Je to zdarma a nezávazné.</>}</p>
+  {clinic ? <input type="hidden" name="clinic" value={clinic.slug} /> : (
+    <div class="field"><label for="f-region">Odkud pojedete</label>
+      <select id="f-region" name="region">
+        {REGIONS.map((r) => <option value={r.slug} selected={r.slug === region}>{r.short}</option>)}
+      </select></div>
+  )}
+  <div class="field-row">
+    <div class="field"><label for="f-treat">O co máte zájem</label>
+      <select id="f-treat" name="treatment">
+        <option value="prohlidka">Prohlídka / registrace</option>
+        <option value="plomba">Plomby a běžné ošetření</option>
+        <option value="hygiena">Dentální hygiena</option>
+        <option value="korunky">Korunky, můstky, protézy</option>
+        <option value="implantaty">Implantáty</option>
+        <option value="bolest">Bolest / akutní ošetření</option>
+        <option value="jine">Jiné</option>
+      </select></div>
+    <div class="field"><label for="f-ins">Vaše pojišťovna</label>
+      <select id="f-ins" name="insurer">
+        <option value="">Nechci uvádět</option>
+        {['VZP (111)', 'VoZP (201)', 'ČPZP (205)', 'OZP (207)', 'ZPŠ (209)', 'ZP MV ČR (211)', 'RBP (213)'].map((i) => <option>{i}</option>)}
+      </select></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label for="f-name">Jméno a příjmení</label><input id="f-name" name="name" required autocomplete="name" /></div>
+    <div class="field"><label for="f-phone">Telefon</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" /></div>
+  </div>
+  <div class="field"><label for="f-mail">E-mail</label><input id="f-mail" name="email" type="email" required autocomplete="email" /></div>
+  <div class="field"><label for="f-msg">Zpráva (nepovinné)</label><textarea id="f-msg" name="message" placeholder="Např. potřebuji dvě korunky, nejlépe v pátek odpoledne."></textarea></div>
+  <Honeypot />
+  <label class="check"><input type="checkbox" name="consent" value="1" required /> <span>Souhlasím, aby provozovatel webu zpracoval mé údaje za účelem vyřízení poptávky a předal je vybrané klinice. <a href="/ochrana-udaju">Ochrana údajů</a></span></label>
+  <p style="margin:18px 0 0"><button class="btn" type="submit">Odeslat poptávku</button></p>
+</form>

@@ -1,0 +1,38 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { getCollection, render } from 'astro:content';
+import { SITE } from '../../lib/site';
+export async function getStaticPaths() { return (await getCollection('pruvodce')).map((p) => ({ params: { slug: p.id }, props: { p } })); }
+const { p } = Astro.props;
+const { Content } = await render(p);
+const others = (await getCollection('pruvodce')).filter((x) => x.id !== p.id).sort((a, b) => a.data.order - b.data.order);
+const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: p.data.h1, description: p.data.description, dateModified: p.data.updated.toISOString(), author: { '@type': 'Person', name: 'Martin Mucha' }, publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url } };
+---
+<Layout title={p.data.title} description={p.data.description} jsonLd={[ld]}>
+  <Breadcrumbs items={[{ name: 'Průvodce', href: '/pruvodce' }, { name: p.data.h1 }]} />
+  <article class="section">
+    <div class="wrap two">
+      <div class="prose">
+        <h1 style="font-size:clamp(1.8rem,1.2rem + 2.4vw,2.8rem)">{p.data.h1}</h1>
+        <p class="lead">{p.data.perex}</p>
+        <p class="small muted">Aktualizováno {p.data.updated.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' })}. Text není právní ani zdravotní poradenství – podmínky proplacení si vždy ověřte u své pojišťovny.</p>
+        <Content />
+        {p.data.sources.length > 0 && <>
+          <h2>Zdroje</h2>
+          <ul class="small">{p.data.sources.map((s) => <li><a href={s.url} rel="nofollow noopener" target="_blank">{s.title}</a></li>)}</ul>
+        </>}
+      </div>
+      <aside>
+        <LeadForm title="Potřebujete termín?" />
+        <div class="panel" style="margin-top:16px">
+          <h3>Další články</h3>
+          <ul class="small" style="padding-left:1.1em;margin:0">{others.map((o) => <li><a href={`/pruvodce/${o.id}`}>{o.data.h1}</a></li>)}</ul>
+        </div>
+      </aside>
+    </div>
+  </article>
+  {p.data.faq.length > 0 && <Faq title="Časté otázky" items={p.data.faq} />}
+</Layout>

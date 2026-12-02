@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../lib/site';
+---
+<Layout title="Ochrana osobních údajů" description="Jak zubarivpolsku.cz zpracovává osobní údaje z poptávek pacientů a přihlášek klinik.">
+  <Breadcrumbs items={[{ name: 'Ochrana osobních údajů' }]} />
+  <section class="section prose">
+    <div class="wrap">
+      <h1>Ochrana osobních údajů</h1>
+      <p class="lead">Údaje zpracovávám jen tehdy, když mi je sami pošlete formulářem, a jen k tomu, abych vyřídil vaši poptávku.</p>
+      <h2>Kdo je správce</h2>
+      <p>{SITE.operatorDetails}. Kontakt: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+      <h2>Jaké údaje a proč</h2>
+      <ul>
+        <li><strong>Poptávka pacienta:</strong> jméno, telefon, e-mail, pojišťovna (nepovinně), o jaké ošetření máte zájem a vaše zpráva. Použiji je k tomu, abych vám doporučil kliniku, ověřil termín a předal poptávku vybrané klinice. Právní základ: váš souhlas a jednání o službě, kterou si objednáváte.</li>
+        <li><strong>Přihláška kliniky:</strong> název kliniky, kontaktní osoba, telefon, e-mail. Použiji je k přípravě nabídky. Právní základ: jednání o smlouvě.</li>
+        <li><strong>Technické údaje:</strong> z IP adresy ukládám jen jednosměrný otisk (hash) jako ochranu proti zneužití formuláře. Web měří návštěvnost přes Vercel Web Analytics bez cookies.</li>
+      </ul>
+      <p>Do formuláře nepište podrobnosti o svém zdravotním stavu – stačí, o jaké ošetření máte zájem.</p>
+      <h2>Komu údaje předávám</h2>
+      <p>Poptávku předám jen klinice, kterou jste vybrali nebo kterou vám doporučím. Údaje jsou uložené u zpracovatelů Supabase (databáze, EU – Frankfurt), Vercel (hosting) a Resend (odesílání e-mailů).</p>
+      <h2>Jak dlouho</h2>
+      <p>Poptávky uchovávám nejdéle 2 roky od posledního kontaktu, pak je mažu.</p>
+      <h2>Vaše práva</h2>
+      <p>Máte právo na přístup k údajům, opravu, výmaz, omezení zpracování, přenositelnost a právo odvolat souhlas. Stačí napsat na <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (uoou.gov.cz).</p>
+    </div>
+  </section>
+</Layout>

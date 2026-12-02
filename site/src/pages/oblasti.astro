@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { regionStats } from '../lib/data';
+---
+<Layout title="Polské zubní kliniky podle příhraniční oblasti" description="Vyberte oblast podle českého města, odkud pojedete – Ostravsko, Opavsko, Krnovsko, Jesenicko, Náchodsko, Trutnovsko nebo Liberecko.">
+  <Breadcrumbs items={[{ name: 'Oblasti' }]} />
+  <section class="section">
+    <div class="wrap">
+      <h1>Zubař v Polsku podle oblasti</h1>
+      <p class="lead">Kliniky jsou rozdělené podle nejbližšího českého města. Dojezd je orientační, počítaný z polohy ordinace.</p>
+      <div class="cards">
+        {regionStats.map((r) => (
+          <a class="card" href={`/oblast/${r.slug}`}>
+            <h3>{r.name}</h3>
+            <div class="n">{r.count} klinik · nejbližší cca {r.minDrive} min</div>
+            <p class="small muted" style="margin:8px 0 0">Z měst: {r.czTowns.join(', ')}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,80 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Faq from '../components/Faq.astro';
+import ClinicRow from '../components/ClinicRow.astro';
+import { clinics, regionStats, sortClinics } from '../lib/data';
+const featured = sortClinics(clinics).filter((c) => c.cz_contract || c.czech_signal === 'silny' || c.czech_signal === 'stredni').slice(0, 6);
+const under20 = clinics.filter((c) => c.drive_min <= 20).length;
+const faq = [
+  { q: 'Proplatí mi pojišťovna zubaře v Polsku?', a: 'Ano, částečně. Česká pojišťovna vám na žádost proplatí ošetření, které by vám hradila i v Česku, a to do výše české úhrady. Ošetření nejdřív zaplatíte na místě, pak podáte žádost s originálem dokladu o zaplacení. Podrobný postup je v <a href="/pruvodce/jak-si-nechat-proplatit-zubare-v-polsku">průvodci proplácením</a>.' },
+  { q: 'Existuje polský zubař, který bere českou kartičku pojišťovny?', a: 'Ano, zatím jeden: ordinace Stomatol v Międzylesí u Králík má smlouvu se ZP MV ČR a VZP. Pojištěnci těchto pojišťoven tam neplatí víc než u českého smluvního zubaře. Více v článku <a href="/pruvodce/zubar-v-polsku-na-pojistovnu">Polský zubař na českou pojišťovnu</a>.' },
+  { q: 'Domluvím se v polské ordinaci česky?', a: 'Někde ano, někde jen částečně. Polština a čeština jsou si blízké a kliniky, které ošetřují hodně Čechů, mají často česky mluvící sestru nebo komunikují přes WhatsApp. U každé kliniky uvádím, co o ní vím.' },
+  { q: 'Je to levnější než v Česku?', a: 'Hlavní důvod, proč lidé jezdí do Polska, je dnes spíš termín než cena. Ceny soukromých polských klinik jsou podle zkušeností pacientů zhruba na úrovni českých soukromých ordinací. Vždy si nechte udělat písemný cenový plán předem.' },
+  { q: 'Kolik stojí poptávka přes tento web?', a: 'Nic. Poptávka je pro pacienty zdarma a nezávazná. Web se financuje z placených profilů klinik.' },
+];
+---
+<Layout title="Zubař v Polsku kousek za hranicí – kliniky do 30 minut" description={`${clinics.length} polských zubních klinik a ordinací do zhruba půl hodiny od české hranice. Dojezd z českých měst, kontakty a návod, jak si ošetření nechat proplatit českou pojišťovnou.`}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">Zubař v Polsku pro Čechy</p>
+      <h1>Nemůžete sehnat zubaře?<br />Za hranicí vás objednají obvykle do měsíce.</h1>
+      <p class="lead">Přehled polských zubních klinik do zhruba půl hodiny od české hranice – od Těšína po Frýdlant. S dojezdem z vašeho města a návodem, jak si ošetření nechat proplatit českou pojišťovnou.</p>
+      <div class="hero-cta"><a class="btn" href="#oblasti">Najít kliniku podle oblasti</a><a class="btn btn-ghost" href="/pruvodce/jak-si-nechat-proplatit-zubare-v-polsku">Jak to proplatí pojišťovna</a></div>
+      <div class="stats">
+        <div><b>{clinics.length}</b>klinik a ordinací</div>
+        <div><b>{under20}</b>do 20 minut od hranice</div>
+        <div><b>7</b>příhraničních oblastí</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="oblasti">
+    <div class="wrap">
+      <h2>Vyberte, odkud pojedete</h2>
+      <div class="cards">
+        {regionStats.map((r) => (
+          <a class="card" href={`/oblast/${r.slug}`}>
+            <h3>{r.name}</h3>
+            <div class="n">{r.count} klinik · nejbližší cca {r.minDrive} min</div>
+            <div class="small muted" style="margin-top:6px">{r.plTowns.slice(0, 4).join(', ')}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Kliniky, kam už Češi jezdí</h2>
+      <p class="muted">Ordinace se smlouvou s českou pojišťovnou a kliniky, o kterých víme, že ošetřují české pacienty.</p>
+      <ul class="list">{featured.map((c) => <ClinicRow c={c} />)}</ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Jak to funguje</h2>
+      <ol class="steps">
+        <li><h3>Vyberte kliniku</h3><p class="small muted">Podle oblasti a dojezdu z vašeho města. U každé kliniky najdete kontakt a co o ní víme.</p></li>
+        <li><h3>Pošlete poptávku</h3><p class="small muted">Ověřím za vás volný termín a orientační cenu. Nebo klinice zavolejte sami.</p></li>
+        <li><h3>Ošetření zaplaťte a schovejte doklad</h3><p class="small muted">Chtějte rozepsanou fakturu a lékařskou zprávu. Originál dokladu budete potřebovat pro pojišťovnu.</p></li>
+        <li><h3>Požádejte o proplacení</h3><p class="small muted">Pojišťovna vrátí tolik, kolik by za stejné ošetření zaplatila v Česku. <a href="/pruvodce/jak-si-nechat-proplatit-zubare-v-polsku">Postup krok za krokem</a></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <h2>Proč jezdit k zubaři do Polska</h2>
+        <p>V části českého příhraničí je nedostatek zubařů a ordinace nové pacienty často nepřijímají. V Polsku je hustá síť soukromých klinik, které vás obvykle objednají do měsíce. Pro lidi z Karvinska, Těšínska, Jesenicka, Broumovska nebo Frýdlantska je polská klinika často blíž než nejbližší český zubař, který ještě bere nové pacienty.</p>
+        <p>Polské kliniky většinou nemají smlouvu s českou pojišťovnou, takže ošetření zaplatíte na místě. Za běžné ošetření, které hradí pojišťovna i v Česku, vám ale část peněz vrátí. U korunek, implantátů nebo hygieny počítejte s tím, že je zaplatíte sami – stejně jako u soukromého zubaře v Česku.</p>
+        <p class="small muted">Hledáte zubaře v Česku? Podívejte se na <a href="https://www.zubnikliniky.cz">zubnikliniky.cz</a>.</p>
+      </div>
+      <LeadForm />
+    </div>
+  </section>
+
+  <Faq title="Časté otázky" items={faq} />
+</Layout>

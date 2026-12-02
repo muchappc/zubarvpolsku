@@ -1,0 +1,67 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import ClinicRow from '../../components/ClinicRow.astro';
+import { clinics, byRegion, mapsUrl, routeUrl } from '../../lib/data';
+import { REGION_BY_SLUG } from '../../lib/regions';
+import { SITE } from '../../lib/site';
+export function getStaticPaths() { return clinics.map((c) => ({ params: { slug: c.slug }, props: { c } })); }
+const { c } = Astro.props;
+const r = REGION_BY_SLUG[c.region];
+const near = byRegion(c.region).filter((x) => x.slug !== c.slug).sort((a, b) => Math.hypot(a.lat - c.lat, a.lon - c.lon) - Math.hypot(b.lat - c.lat, b.lon - c.lon)).slice(0, 5);
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Dentist', name: c.display_name, url: new URL(`/klinika/${c.slug}`, SITE.url).toString(),
+  ...(c.phone ? { telephone: c.phone } : {}),
+  address: { '@type': 'PostalAddress', streetAddress: c.address ?? undefined, addressLocality: c.city, addressCountry: 'PL' },
+  geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon },
+};
+const isArtDent = c.slug === 'raciborz-art-dent';
+---
+<Layout title={`${c.display_name} – zubař ${c.city} (Polsko)`} description={`${c.display_name}, ${c.address ? c.address + ', ' : ''}${c.city}. Cca ${c.drive_min} minut z ${c.nearest_cz}. Kontakt, dojezd a jak si ošetření nechat proplatit českou pojišťovnou.`} jsonLd={[ld]}>
+  <Breadcrumbs items={[{ name: 'Oblasti', href: '/oblasti' }, { name: r.name, href: `/oblast/${r.slug}` }, { name: c.display_name }]} />
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <p class="kicker">Zubař {c.city} · Polsko</p>
+        <h1 style="font-size:clamp(1.7rem,1.2rem + 2vw,2.6rem)">{c.display_name}</h1>
+        <div class="row-tags" style="margin-bottom:18px">
+          {c.cz_contract && <span class="tag tag-contract">Smlouva s českou pojišťovnou: {c.cz_contract}</span>}
+          {c.czech_signal === 'silny' && !c.cz_contract && <span class="tag tag-cz">Jezdí sem čeští pacienti</span>}
+          {c.czech_signal === 'stredni' && <span class="tag tag-mid">Zmínky o českých pacientech</span>}
+          {c.nfz_contract && <span class="tag">Smlouva s polskou pojišťovnou NFZ</span>}
+          {c.source === 'private' && <span class="tag">Soukromá klinika</span>}
+        </div>
+        <div class="panel">
+          <dl style="display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0">
+            <dt class="muted">Adresa</dt><dd style="margin:0">{c.address ? `${c.address}, ` : ''}{c.city}, Polsko · <a href={mapsUrl(c)} rel="nofollow noopener" target="_blank">mapa</a></dd>
+            {c.phone && <><dt class="muted">Telefon</dt><dd style="margin:0"><a href={`tel:${c.phone.replace(/\s/g, '')}`}>{c.phone}</a></dd></>}
+            {c.website && <><dt class="muted">Web</dt><dd style="margin:0"><a href={c.website} rel="noopener" target="_blank">{isArtDent ? 'Stránka kliniky v češtině' : c.website.replace(/^https?:\/\/(www\.)?/, '')}</a></dd></>}
+            <dt class="muted">Dojezd</dt><dd style="margin:0">cca <strong>{c.drive_min} min</strong> z {c.nearest_cz} (<a href={routeUrl(c, c.nearest_cz)} rel="nofollow noopener" target="_blank">trasa</a>){c.big_cz !== c.nearest_cz && <>, cca {c.drive_min_big} min z {c.big_cz}</>}{c.region === 'ostravsko-karvinsko-tesinsko' || c.region === 'opavsko-hlucinsko' ? <>, cca {c.from_ostrava_min} min z Ostravy</> : null}</dd>
+            {c.nfz_wait_days ? <><dt class="muted">Čekání na NFZ</dt><dd style="margin:0">průměrně {c.nfz_wait_days} dní (hlášeno pojišťovně NFZ pro polské pacienty)</dd></> : null}
+          </dl>
+        </div>
+        {c.czech_note && <p class="note" style="margin-top:18px">{c.czech_note}</p>}
+        {isArtDent && <p style="margin-top:18px"><a class="btn" href="https://zubarvpolsku.cz" target="_blank" rel="noopener">Ceny, pobočky a kontakt na Art Dent</a></p>}
+        <h2 style="margin-top:32px">Co je dobré vědět</h2>
+        {c.cz_contract ? (
+          <p>Ordinace má smlouvu s pojišťovnami {c.cz_contract}. Pokud jste pojištěni u některé z nich, ošetření se vám vyúčtuje jako u českého smluvního zubaře. Pojištěnci ostatních pojišťoven platí na místě a o proplacení žádají sami. <a href="/pruvodce/zubar-v-polsku-na-pojistovnu">Více o smluvní ordinaci</a></p>
+        ) : (
+          <p>{c.nfz_contract ? 'Ordinace má smlouvu s polskou pojišťovnou NFZ, ne s českou.' : 'Klinika nemá smlouvu s českou pojišťovnou.'} Jako český pacient ošetření zaplatíte na místě. Za péči, kterou hradí pojišťovna i v Česku, vám vaše pojišťovna na žádost vrátí částku do výše české úhrady. <a href="/pruvodce/jak-si-nechat-proplatit-zubare-v-polsku">Jak o proplacení požádat</a></p>
+        )}
+        <p>Před první návštěvou se objednejte, zeptejte se na cenu a na to, jestli vám rozumí česky. Po ošetření chtějte rozepsanou fakturu a zprávu o ošetření.</p>
+        <p class="small muted">Údaje {c.source === 'nfz' ? 'pocházejí z veřejného informátoru polské pojišťovny NFZ' : 'jsou z veřejných zdrojů'} a nemusí být úplné. Jste z této kliniky? <a href="/dla-gabinetow">Upravte si profil</a>.</p>
+      </div>
+      <LeadForm clinic={c} />
+    </div>
+  </section>
+  {near.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2>Další kliniky v okolí</h2>
+        <ul class="list">{near.map((x) => <ClinicRow c={x} />)}</ul>
+        <p style="margin-top:14px"><a href={`/oblast/${r.slug}`}>Všechny kliniky {r.loc}</a></p>
+      </div>
+    </section>
+  )}
+</Layout>

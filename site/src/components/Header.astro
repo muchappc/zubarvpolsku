@@ -1,0 +1,18 @@
+---
+const { lang = 'cs' } = Astro.props;
+const path = Astro.url.pathname;
+const links = lang === 'pl'
+  ? [{ href: '/dla-gabinetow', label: 'Dla gabinetów' }, { href: '/', label: 'Strona dla pacjentów (CZ)' }]
+  : [{ href: '/oblasti', label: 'Kliniky podle oblasti' }, { href: '/pruvodce', label: 'Průvodce proplácením' }, { href: '/poptavka', label: 'Poptávka' }, { href: '/dla-gabinetow', label: 'Pro kliniky' }];
+---
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="zubarivpolsku.cz – úvod">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#034758"/><path d="M16 8.5c-2-1.6-5.5-1.7-7 .8-1.6 2.7-.2 6 .9 8.7.8 2 1 6.5 2.6 6.5 1.5 0 1.4-4.6 3.5-4.6s2 4.6 3.5 4.6c1.6 0 1.8-4.5 2.6-6.5 1.1-2.7 2.5-6-.9-8.7-1.5-2.5-5-2.4-7-.8Z" fill="#fff"/></svg>
+      <span>zubaři<b>v</b>polsku<small>.cz</small></span>
+    </a>
+    <nav class="nav" aria-label="Hlavní navigace">
+      {links.map((l) => <a href={l.href} aria-current={l.href !== '/' && path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+  </div>
+</header>
